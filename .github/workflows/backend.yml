@@ -1,0 +1,27 @@
+name: backend
+# Switches itself on once backend/pom.xml exists.
+on:
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        if: ${{ hashFiles('backend/pom.xml') != '' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run tests
+        if: ${{ hashFiles('backend/pom.xml') != '' }}
+        working-directory: backend
+        run: ./mvnw -B test
+      - name: Nothing to test yet
+        if: ${{ hashFiles('backend/pom.xml') == '' }}
+        run: echo "backend/pom.xml not found yet, skipping."

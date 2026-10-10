@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Enforces the commit format  type: message   e.g.  feat: add auth API (T025)
+msg_file="$1"
+first_line=$(head -n1 "$msg_file")
+case "$first_line" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+if ! echo "$first_line" | grep -Eq "^(feat|fix|db|test|docs|refactor|chore)(\([a-z0-9-]+\))?: .{3,}"; then
+  echo "BAD COMMIT MESSAGE: \"$first_line\"" >&2
+  echo "Use:  type: what changed   (types: feat fix db test docs refactor chore)" >&2
+  echo "Example:  feat: add assessment next-question endpoint (T027)" >&2
+  exit 1
+fi
+exit 0

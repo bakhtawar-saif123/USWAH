@@ -1,0 +1,63 @@
+# ---------- secrets (NEVER commit) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+application-secrets*.yml
+application-local*.yml
+service-account*.json
+google-services.json
+key.properties
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.swp
+
+# ---------- Java / Spring Boot / Maven ----------
+backend/target/
+backend/build/
+backend/.gradle/
+*.class
+*.log
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Flutter / Dart ----------
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/.pub-cache/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/release/
+mobile/ios/Pods/
+mobile/macos/Pods/
+*.keystore
+*.jks
+
+# ---------- Python / AI service ----------
+ai-service/.venv/
+ai-service/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+ai-service/.cache/
+# Big model files do not belong in Git. Download them with a script or attach to a GitHub Release.
+*.pt
+*.bin
+*.safetensors
+*.onnx
+ai-service/models/
+
+# ---------- data ----------
+*.dump
+*.backup
+db/backups/

@@ -1,0 +1,43 @@
+name: db-check
+# Applies every migration to a fresh Postgres+pgvector, loads the dev seed, runs the checks.
+on:
+  pull_request:
+    paths: ["db/**", ".github/workflows/db-check.yml"]
+  push:
+    branches: [main]
+    paths: ["db/**"]
+jobs:
+  migrate-and-verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: uswah
+          POSTGRES_USER: uswah
+          POSTGRES_PASSWORD: uswah_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U uswah -d uswah"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: uswah
+      PGPASSWORD: uswah_ci
+      PGDATABASE: uswah
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install psql client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Apply migrations in version order
+        run: |
+          for f in $(ls db/migrations/V*.sql | sort); do
+            echo "Applying $f"
+            psql -v ON_ERROR_STOP=1 -1 -f "$f"
+          done
+      - name: Load dev seed
+        run: psql -v ON_ERROR_STOP=1 -f db/seed/dev_seed.sql
+      - name: Run database checks
+        run: |
+          psql -v ON_ERROR_STOP=1 -f db/tests/verify_wave1.sql 2>&1 | tee out.txt
+          test "$(grep -c "PASS" out.txt)" -ge 7

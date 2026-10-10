@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Stops accidental pushes to main (our GitHub plan cannot protect the branch on the server).
+# Bypass ONLY for the very first push of the project:  ALLOW_MAIN_PUSH=1 git push -u origin main
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
+    echo "BLOCKED: do not push to main. Push your branch and open a pull request instead." >&2
+    echo "         (first project push only: ALLOW_MAIN_PUSH=1 git push -u origin main)" >&2
+    exit 1
+  fi
+done
+exit 0

@@ -1,0 +1,30 @@
+name: ai-service
+# Switches itself on once ai-service/requirements.txt exists.
+on:
+  pull_request:
+    paths: ["ai-service/**", ".github/workflows/ai-service.yml"]
+  push:
+    branches: [main]
+    paths: ["ai-service/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        if: ${{ hashFiles('ai-service/requirements.txt') != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai-service/requirements.txt
+      - name: Install and test
+        if: ${{ hashFiles('ai-service/requirements.txt') != '' }}
+        working-directory: ai-service
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+          pytest -q
+      - name: Nothing to test yet
+        if: ${{ hashFiles('ai-service/requirements.txt') == '' }}
+        run: echo "ai-service/requirements.txt not found yet, skipping."

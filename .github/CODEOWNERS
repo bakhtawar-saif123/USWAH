@@ -1,0 +1,17 @@
+# CODEOWNERS automatically asks the right REVIEWER on each pull request.
+# Our rule is cross-layer review, so each path lists the people who review it, not the author.
+# GitHub never asks you to review your own PR.
+# NOTE: on a free private repo GitHub may not auto-request these reviewers. If nobody is
+# requested, @mention the reviewer in the PR description.
+#
+# BEFORE COMMITTING: replace the three placeholders with real GitHub usernames.
+#   @B1-username = Areeza (Backend A)   @B2-username = Bakhtawar (Backend B)   @F-username = Tasbiha (Frontend)
+
+/backend/              @bakhtawar-saif123
+/ai-service/           @Areeza971
+/mobile/               @Areeza971
+/db/                   @Areeza971 @bakhtawar-saif123
+/docs/openapi.yaml     @s-tasbiha-s
+/docs/                 @Areeza971 @bakhtawar-saif123 @s-tasbiha-s
+/.github/              @Areeza971 @bakhtawar-saif123 @s-tasbiha-s
+

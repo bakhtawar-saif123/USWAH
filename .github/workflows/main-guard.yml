@@ -1,0 +1,29 @@
+name: main-guard
+# Our GitHub plan cannot block direct pushes to main, so this DETECTS them.
+# A red X here (and an email to the repo owner) means someone pushed to main without a pull request.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  check-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Was this commit merged through a pull request?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          case "$MSG" in
+            "chore: initial"*) echo "Initial commit, skipping."; exit 0 ;;
+          esac
+          count=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq "length")
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Commit $SHA reached main without a pull request. Revert it and redo it as a PR."
+            exit 1
+          fi
+          echo "OK: commit belongs to $count pull request(s)."

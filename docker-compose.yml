@@ -1,0 +1,40 @@
+# Local database for development.
+#   docker compose up -d postgres              start Postgres 16 with pgvector
+#   docker compose --profile tools run --rm flyway    apply migrations (flyway "migrate")
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: uswah-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-uswah}
+      POSTGRES_USER: ${POSTGRES_USER:-uswah}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uswah_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - uswah_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uswah} -d ${POSTGRES_DB:-uswah}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  flyway:
+    image: flyway/flyway:10
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-uswah}
+      FLYWAY_USER: ${POSTGRES_USER:-uswah}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-uswah_dev}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CONNECT_RETRIES: "10"
+      FLYWAY_OUT_OF_ORDER: "true"        # dev only: lets two people's timestamped migrations merge in any order
+    volumes:
+      - ./db/migrations:/flyway/sql:ro
+    command: migrate
+
+volumes:
+  uswah_pg:
