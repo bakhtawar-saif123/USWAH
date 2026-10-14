@@ -18,8 +18,23 @@ BEGIN
        'assessments','assessment_responses','assessment_scores','assessment_sub_problems',
        'content_items','content_item_sub_problems');
     IF n <> 12 THEN RAISE EXCEPTION 'FAIL: expected 12 wave-1 tables, found %', n; END IF;
-    IF (SELECT count(*) FROM issues) <> 3 THEN RAISE EXCEPTION 'FAIL: expected 3 issues'; END IF;
-    RAISE NOTICE 'PASS: extension, 12 tables, 3 issues';
+    IF (SELECT count(*) FROM issues) <> 4 THEN
+    RAISE EXCEPTION 'FAIL: expected 4 issues';
+END IF;
+
+IF NOT EXISTS (
+    SELECT 1 FROM issues WHERE id = 1 AND code = 'anger' AND name = 'Anger'
+) OR NOT EXISTS (
+    SELECT 1 FROM issues WHERE id = 2 AND code = 'patience'
+) OR NOT EXISTS (
+    SELECT 1 FROM issues WHERE id = 3 AND code = 'stress' AND name = 'Stress'
+) OR NOT EXISTS (
+    SELECT 1 FROM issues WHERE id = 4 AND code = 'anxiety' AND name = 'Anxiety'
+) THEN
+    RAISE EXCEPTION 'FAIL: trait categories are incorrect';
+END IF;
+
+RAISE NOTICE 'PASS: extension, 12 tables, 4 distinct traits';
 END $$;
 
 -- 2. users -------------------------------------------------------------------
@@ -168,11 +183,11 @@ END $$;
 DO $$
 DECLARE q vector(1024); best text; n int;
 BEGIN
-    SELECT embedding INTO q FROM content_items WHERE reference = 'sample:anger:01';
+    SELECT embedding INTO q FROM content_items WHERE reference = 'test:ok';
     SELECT reference INTO best FROM content_items
      WHERE status = 'approved' AND issue_id = 1 AND embedding IS NOT NULL
      ORDER BY embedding <=> q LIMIT 1;
-    IF best IS DISTINCT FROM 'sample:anger:01' THEN
+    IF best IS DISTINCT FROM 'test:ok' THEN
         RAISE EXCEPTION 'FAIL: nearest neighbour of an item should be itself, got %', best; END IF;
     SELECT count(*) INTO n FROM content_items WHERE status = 'approved' AND embedding IS NOT NULL;
     RAISE NOTICE 'PASS: cosine search with approved + issue filter works (% searchable items)', n;
