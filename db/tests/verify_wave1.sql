@@ -35,6 +35,8 @@ IF NOT EXISTS (
 END IF;
 
 RAISE NOTICE 'PASS: extension, 12 tables, 4 distinct traits';
+    IF (SELECT count(*) FROM issues) <> 4 THEN RAISE EXCEPTION 'FAIL: expected 4 issues'; END IF;
+    RAISE NOTICE 'PASS: extension, 12 tables, 4 issues';
 END $$;
 
 -- 2. users -------------------------------------------------------------------
