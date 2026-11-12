@@ -28,3 +28,6 @@ Add a row whenever the team chooses something that would be hard to remember lat
 | D11 | Approved Quran, hadith, dua items must have Arabic; approved hadith must have a grading | Prevents incomplete religious content from reaching users |
 | D12 | Journal text and other sensitive fields are added in wave 2 with encryption | Not needed for wave 1 |
 | D13 | Dev seed data is for local use only and is clearly marked SAMPLE | Never mix with pilot or production data |
+| D14 | The four traits (Anger, Patience, Stress, Anxiety) are four rows in `issues`. Anxiety was added as issue 4. | The ERD has four traits, but the first version of `issues` combined stress and anxiety into one row. |
+| D15 | Items from a published scale are committed to the repo only after the licence is confirmed in writing. DASS-21 is confirmed by the official site's free-copy statement. | Licensed text must not be shared in the repo without permission. |
+| D16 | Novaco NAS-PI and 3-FPS items are used under written permission from the rights holder.

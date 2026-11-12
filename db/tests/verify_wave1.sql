@@ -18,8 +18,8 @@ BEGIN
        'assessments','assessment_responses','assessment_scores','assessment_sub_problems',
        'content_items','content_item_sub_problems');
     IF n <> 12 THEN RAISE EXCEPTION 'FAIL: expected 12 wave-1 tables, found %', n; END IF;
-    IF (SELECT count(*) FROM issues) <> 3 THEN RAISE EXCEPTION 'FAIL: expected 3 issues'; END IF;
-    RAISE NOTICE 'PASS: extension, 12 tables, 3 issues';
+    IF (SELECT count(*) FROM issues) <> 4 THEN RAISE EXCEPTION 'FAIL: expected 4 issues'; END IF;
+    RAISE NOTICE 'PASS: extension, 12 tables, 4 issues';
 END $$;
 
 -- 2. users -------------------------------------------------------------------
