@@ -24,7 +24,9 @@ INSERT INTO sub_problems (issue_id, dimension, code, label) VALUES
   (2, 'context',    'daily',     'Daily hassles'),
   (2, 'context',    'hardship',  'Long hardship or waiting'),
   (3, 'source',     'academic',  'Academic pressure'),
-  (3, 'source',     'isolation', 'Loneliness or isolation')
+  (3, 'source',     'isolation', 'Loneliness or isolation'),
+  (4, 'source', 'uncertainty', 'Uncertainty about the future'),
+  (4, 'source', 'overload',    'Feeling overwhelmed by demands')
 ON CONFLICT DO NOTHING;
 
 -- ---------- sample decision tree ----------
@@ -33,7 +35,8 @@ INSERT INTO assessment_nodes (code, question_text, is_root, scale_source) VALUES
   ('ANG_Q1', 'When someone criticises you, what do you usually do?',               false, 'Adapted from Buss-Perry (verbal aggression)'),
   ('ANG_Q2', 'Where does this happen most often?',                                 false, NULL),
   ('PAT_Q1', 'When things take longer than expected, how do you usually react?',   false, 'Adapted from Schnitker patience measures'),
-  ('STR_Q1', 'Over the last two weeks, how have you been feeling most days?',      false, 'Adapted from PSS / DASS-21 (screening only)')
+  ('STR_Q1', 'Over the last two weeks, how have you been feeling most days?',      false, 'Adapted from PSS / DASS-21 (screening only)'),
+  ('ANX_Q1', 'What tends to worry you most?', false, NULL)
 ON CONFLICT DO NOTHING;
 
 -- helper CTE-free inserts using codes
@@ -48,6 +51,9 @@ FROM (VALUES
   ('ROOT',   'I lose my temper quickly',                         1, 'ANG_Q1', 1::smallint, 2, NULL,         NULL,        0),
   ('ROOT',   'I get frustrated when things are slow or unfair',  2, 'PAT_Q1', 2::smallint, 2, NULL,         NULL,        0),
   ('ROOT',   'I feel pressured and overwhelmed',                 3, 'STR_Q1', 3::smallint, 2, NULL,         NULL,        0),
+  ('ROOT',   'I worry about uncertain outcomes',                 4, 'ANX_Q1', 4::smallint, 2, NULL,         NULL,        0),
+  ('ANX_Q1', 'I worry about what might happen',                  1,  NULL,    4::smallint, 2, 'source',     'uncertainty', 0),
+  ('ANX_Q1', 'I feel overwhelmed by many demands',               2,  NULL,    4::smallint, 2, 'source',     'overload',    0),
   ('ANG_Q1', 'I shout or argue back straight away',              1, 'ANG_Q2', 1::smallint, 3, 'expression', 'shouting',  0),
   ('ANG_Q1', 'I go silent and keep it inside',                   2, 'ANG_Q2', 1::smallint, 2, 'expression', 'silent',    0),
   ('ANG_Q1', 'I stay calm most of the time',                     3, 'ANG_Q2', NULL,        0, NULL,         NULL,        0),
@@ -82,7 +88,7 @@ BEGIN
                                    modern_translation, action_step, issue_id, status, approved_by)
         VALUES ('seerah', rec.ref, 'SAMPLE', rec.txt, 'SAMPLE',
                 'SAMPLE modern behavioural translation.', 'SAMPLE: take one slow breath before replying.',
-                rec.issue, 'approved', scholar_id)
+                rec.issue, 'candidate', NULL)
         ON CONFLICT (reference) DO NOTHING;
 
         -- random vector, only so retrieval code can be tested before real embeddings exist
