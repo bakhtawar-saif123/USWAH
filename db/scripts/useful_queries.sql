@@ -39,3 +39,57 @@ WHERE status = 'approved' AND (embedded_at IS NULL OR updated_at > embedded_at);
 
 -- 6. Approval progress (B2): feeds the Content Tracker sheet.
 SELECT issue_id, status, count(*) FROM content_items GROUP BY issue_id, status ORDER BY issue_id, status;
+-- 7. Questionnaire scoring (B1). These run as they are: they use the MOST RECENT assessment.
+--    To score a specific one, replace the first line of the WITH (the subquery that picks `a`) with:
+--      a AS (SELECT '<assessment_id>'::uuid AS id)
+--    Query 2 above adds up ALL weights per issue. With the published scales loaded that is no longer right for
+--    ranking (DASS answers go 0-3, the other items 0-4). Rank with 7b and 7c, which use only the core items.
+
+-- 7a. Safety stop: true if any SAF answer is above 0 (stop the flow and show support guidance).
+WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
+SELECT coalesce(sum(o.distress_weight), 0) > 0 AS stop_and_show_help
+FROM a
+JOIN assessment_responses r ON r.assessment_id = a.id
+JOIN assessment_options o   ON o.id = r.option_id
+JOIN assessment_nodes n     ON n.id = r.node_id
+WHERE n.code LIKE 'SAF-%';
+
+-- 7b. Stage 1 trait score as a share of the 12-point maximum (flag at >= 5 of 12, as proposed).
+WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
+SELECT o.issue_id, sum(o.weight) AS score, round(sum(o.weight) / 12.0 * 100) AS pct
+FROM a
+JOIN assessment_responses r ON r.assessment_id = a.id
+JOIN assessment_options o   ON o.id = r.option_id
+JOIN assessment_nodes n     ON n.id = r.node_id
+WHERE n.code ~ '^(AN|IM|ST|AX)-G[0-9]$'
+GROUP BY o.issue_id
+ORDER BY score DESC, o.issue_id;
+
+-- 7c. Stage 2 sub-topic score: CORE items only (anger 6 per sub-topic = max 24; patience, stress and anxiety
+--     4 per sub-topic = max 16). Tie-break nodes and reserve items are excluded.
+--     Tie rule: top two within about 12% of the maximum (3 points for anger, 2 for the others).
+WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
+SELECT sp.label, sum(o.weight) AS score
+FROM a
+JOIN assessment_responses r ON r.assessment_id = a.id
+JOIN assessment_options o   ON o.id = r.option_id
+JOIN assessment_nodes n     ON n.id = r.node_id
+JOIN sub_problems sp        ON sp.id = o.sub_problem_id
+WHERE sp.dimension = 'root_cause' AND n.is_core
+  AND n.code !~ '^(AN|IM|ST|AX)-T[0-9]+$'
+GROUP BY sp.label
+ORDER BY score DESC, sp.label;
+
+-- 7d. Supporting evidence from the mapped DASS-21 and 3FPS items (not part of the ranking): average concern
+--     per sub-topic on the common 0-4 scale (DASS answers go 0-3, so they are multiplied by 4/3).
+WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
+SELECT sp.label, count(*) AS items,
+       round(avg(CASE WHEN n.code LIKE 'DASS_%' THEN o.weight * 4.0 / 3 ELSE o.weight END), 2) AS avg_concern_0_4
+FROM a
+JOIN assessment_responses r ON r.assessment_id = a.id
+JOIN assessment_options o   ON o.id = r.option_id
+JOIN assessment_nodes n     ON n.id = r.node_id
+JOIN sub_problems sp        ON sp.id = o.sub_problem_id
+WHERE sp.dimension = 'root_cause' AND NOT n.is_core AND n.code ~ '^(DASS|PAT3F)_'
+GROUP BY sp.label
+ORDER BY avg_concern_0_4 DESC, sp.label;
