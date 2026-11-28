@@ -65,20 +65,39 @@ WHERE n.code ~ '^(AN|IM|ST|AX)-G[0-9]$'
 GROUP BY o.issue_id
 ORDER BY score DESC, o.issue_id;
 
--- 7c. Stage 2 sub-topic score: CORE items only (anger 6 per sub-topic = max 24; patience, stress and anxiety
---     4 per sub-topic = max 16). Tie-break nodes and reserve items are excluded.
---     Tie rule: top two within about 12% of the maximum (3 points for anger, 2 for the others).
-WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
-SELECT sp.label, sum(o.weight) AS score
-FROM a
-JOIN assessment_responses r ON r.assessment_id = a.id
-JOIN assessment_options o   ON o.id = r.option_id
-JOIN assessment_nodes n     ON n.id = r.node_id
-JOIN sub_problems sp        ON sp.id = o.sub_problem_id
-WHERE sp.dimension = 'root_cause' AND n.is_core
-  AND n.code !~ '^(AN|IM|ST|AX)-T[0-9]+$'
-GROUP BY sp.label
-ORDER BY score DESC, sp.label;
+-- 7c. Stage 2 sub-topic score as a percentage of the maximum (decision D21).
+--     pct = points / (4 x core items answered) x 100, so anger (6 items, max 24) and the other traits
+--     (4 items, max 16) use the same rules. Core items only; tie-break nodes and reserve items are excluded.
+--     A sub-topic is ranked only after at least 3 of its items are answered (HAVING below).
+--     no_clear_root_cause: best sub-topic is below 37.5% (6 of 16, as in the questionnaire).
+--     needs_tie_break: the top two are within 12.5 percentage points (2 of 16, 3 of 24).
+WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1),
+sub AS (
+    SELECT sp.issue_id, sp.label,
+           sum(o.weight)                                    AS points,
+           count(*)                                         AS items,
+           round(sum(o.weight) / (4.0 * count(*)) * 100, 1) AS pct
+    FROM a
+    JOIN assessment_responses r ON r.assessment_id = a.id
+    JOIN assessment_options o   ON o.id = r.option_id
+    JOIN assessment_nodes n     ON n.id = r.node_id
+    JOIN sub_problems sp        ON sp.id = o.sub_problem_id
+    WHERE sp.dimension = 'root_cause' AND n.is_core
+      AND n.code !~ '^(AN|IM|ST|AX)-T[0-9]+$'
+    GROUP BY sp.issue_id, sp.label
+    HAVING count(*) >= 3
+),
+ranked AS (
+    SELECT *,
+           row_number() OVER (PARTITION BY issue_id ORDER BY pct DESC, label) AS rn,
+           lead(pct)    OVER (PARTITION BY issue_id ORDER BY pct DESC, label) AS next_pct
+    FROM sub
+)
+SELECT issue_id, label, points, items, pct, rn AS rank,
+       (rn = 1 AND pct < 37.5)                                     AS no_clear_root_cause,
+       (rn = 1 AND next_pct IS NOT NULL AND pct - next_pct <= 12.5) AS needs_tie_break
+FROM ranked
+ORDER BY issue_id, rank;
 
 -- 7d. Supporting evidence from the mapped DASS-21 and 3FPS items (not part of the ranking): average concern
 --     per sub-topic on the common 0-4 scale (DASS answers go 0-3, so they are multiplied by 4/3).
