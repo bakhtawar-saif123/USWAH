@@ -1,0 +1,50 @@
+ADD YOUR APPROVED IMAGE FILES TO THIS FOLDER.
+Keep filenames exactly as written below, or update the matching assetPath in the Dart file.
+
+REQUIRED FOR THE FIRST FIVE FIGMA SCREENS:
+1. uswah_logo.png
+   - The exact approved Uswah logo/brand lockup. Do not recolor or redraw the logo.
+   - Used: Splash, Welcome (logo lockup can be added), shared brand identity.
+
+2. welcome_mosque.jpg
+   - Peaceful mosque courtyard / mosque skyline at soft sunrise or sunset.
+   - Used: Welcome screen.
+   - Wide landscape crop, calm cream/gold/green palette.
+
+3. onboarding_mosque_night.jpg
+   - Mosque at dusk/night with warm illuminated windows and a reflection/pathway.
+   - Used: Onboarding 01.
+   - Portrait or tall image; keep focal mosque in lower half.
+
+4. quran_rehal.jpg
+   - Respectful still-life of an open Qur'an on a wooden rehal.
+   - Used: Onboarding 02, Qur'an learning screen.
+   - No fabricated or legible AI-generated Arabic text.
+
+5. sunrise_path.jpg
+   - Sunrise over mountains or peaceful green path with distant human silhouette optional.
+   - Used: Onboarding 03.
+   - Portrait crop, calm sunrise colours.
+
+OPTIONAL IMAGES FOR OTHER SCREENS:
+6. growth_illustration.png
+   - Gentle growth/plant/path illustration. Used: Assessment intro/results, challenge overview, final review.
+7. journey_landscape.jpg
+   - Peaceful natural landscape with a path/mountains. Used: Journey overview and trait focus.
+8. seerah_mosque.jpg
+   - Historical/architectural mosque courtyard or Medina-inspired skyline; no depiction of the Prophet ﷺ.
+   - Used: Seerah Explorer, Seerah story, Journey Seerah lesson, scenario role-model panel.
+
+NO PHOTO IS REQUIRED FOR:
+- Sign Up, Login, Forgot Password (icons and form fields only)
+- Assessment question screens (cards, progress and option controls)
+- Dashboard (can use cards and simple icons; optional small illustration)
+- Scenarios (cards and icons)
+- Journal (forms and emotion chips)
+- Analytics (charts drawn in Flutter)
+- Settings, Account Details and Priority List (icons/cards)
+
+Image usage in code:
+- All image paths are in `lib/screens/*.dart` or `lib/widgets/*.dart`.
+- Shared image component: `lib/widgets/image_panel.dart`.
+- If an image is missing, a labelled placeholder appears so the app does not crash.
