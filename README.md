@@ -10,7 +10,7 @@ Flutter app, Spring Boot API, FastAPI AI service, PostgreSQL with pgvector.
 | `ai-service/` | FastAPI: retrieval, LLM, validator, classifier | B2 |
 | `mobile/` | Flutter app and admin web panel | F |
 | `db/` | Flyway migrations, seed data, DB checks | B1 + B2 |
-| `docs/` | OpenAPI contract, ERD, decisions | all |
+| `docs/` | OpenAPI contract, ERD, decisions | F |
 
 ## First thing after cloning
     bash scripts/setup-git.sh      # installs hooks: no pushes to main, commit-message check
