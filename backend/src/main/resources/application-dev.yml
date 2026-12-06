@@ -20,3 +20,8 @@ spring:
 
 # JPA tip: do NOT map content_items.embedding in a Spring entity. Only the AI service reads
 # and writes vectors; leaving the column unmapped avoids Hibernate type problems.
+
+# Dev-only signing key. Real environments must set JWT_SECRET (32+ characters) and never reuse this one.
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-it-must-be-32-bytes-or-longer}
