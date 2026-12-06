@@ -1,3 +1,5 @@
+import hashlib
+
 from app.adaptive.models import Stage2Request
 from app.adaptive.selector import choose_next
 from tests.helpers import FakeLLM, ans, cand
@@ -93,3 +95,50 @@ def test_another_traits_question_is_refused():
     except ValueError:
         return
     raise AssertionError("a question from another trait must be refused")
+
+# ---------- seeded order: same assessment id = same sequence, different ids = different sequences ----------
+def seeded(seed):
+    return Stage2Request(trait="anger", seed=seed, answered=[],
+                         candidates=[cand(f"q{i}", "anger", "peer_pressure") for i in range(1, 9)])
+
+
+def spec_order(seed, codes):
+    """The contract with the backend: sort by SHA-256 of '<seed>|<code>'."""
+    return sorted(sorted(codes), key=lambda c: hashlib.sha256(f"{seed}|{c}".encode("utf-8")).hexdigest())
+
+
+def test_no_seed_means_sorted_by_code():
+    assert choose_next(seeded(None), None).next_code == "q1"
+
+
+def test_same_seed_gives_the_same_question():
+    assert choose_next(seeded("assessment-1"), None).next_code == choose_next(seeded("assessment-1"), None).next_code
+
+
+def test_different_seeds_give_different_orders():
+    picks = {choose_next(seeded(f"assessment-{i}"), None).next_code for i in range(12)}
+    assert len(picks) > 1
+
+
+def test_rule_pick_follows_the_documented_hash_order():
+    codes = [f"q{i}" for i in range(1, 9)]
+    for seed in ("a", "assessment-7", "3f2b9c1e-0000-4000-8000-000000000001"):
+        assert choose_next(seeded(seed), None).next_code == spec_order(seed, codes)[0]
+
+
+def test_seed_orders_the_options_shown_to_the_model():
+    seen = {}
+
+    class Spy(FakeLLM):
+        def chat_json(self, system, user, schema):
+            seen["lines"] = [l for l in user.splitlines() if l.startswith("- q")]
+            return {"code": "q3"}
+
+    choose_next(seeded("assessment-7"), Spy())
+    shown = [l.split()[1] for l in seen["lines"]]
+    assert shown == spec_order("assessment-7", [f"q{i}" for i in range(1, 9)])
+
+
+def test_seed_never_adds_or_removes_questions():
+    r = choose_next(seeded("anything"), FakeLLM({"code": "MADE_UP"}))
+    assert r.source == "rules" and r.next_code in {f"q{i}" for i in range(1, 9)}

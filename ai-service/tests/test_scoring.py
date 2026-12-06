@@ -160,3 +160,49 @@ def test_leader_not_locked_without_enough_answers():
     answered = [ans("a1", "stress", "work", 4), ans("a2", "stress", "work", 4)]
     left = [cand(f"a{i}", "stress", "work") for i in range(3, 5)] + [cand(f"b{i}", "stress", "money") for i in range(1, 5)]
     assert leader_locked(sub_stats(answered, left)) is False
+
+
+# ---------- trait name: the trait is Impatience; the database code is 'patience' and is accepted too ----------
+def test_patience_from_the_database_is_accepted_and_returned_as_impatience():
+    answers = [ans(f"IM-G{i}", "patience", None, 4) for i in range(1, 8)] + \
+              [ans(f"ST-G{i}", "stress", None, 0) for i in range(1, 8)]
+    r = stage1(Stage1Request(answers=answers))
+    assert r.main_traits == ["impatience"]
+    assert r.scores[0].trait == "impatience" and r.scores[0].items == 7 and r.scores[0].pct == 100.0
+
+
+def test_impatience_works_as_is():
+    answers = [ans(f"IM-G{i}", "impatience", None, 4) for i in range(1, 8)] + \
+              [ans(f"ST-G{i}", "stress", None, 0) for i in range(1, 8)]
+    assert stage1(Stage1Request(answers=answers)).main_traits == ["impatience"]
+
+
+def test_hint_accepts_either_spelling():
+    base = [ans(f"IM-G{i}", "impatience", None, 3) for i in range(1, 8)] + \
+           [ans(f"ST-G{i}", "stress", None, 3) for i in range(1, 7)] + [ans("ST-G7", "stress", None, 2)]
+    r = stage1(Stage1Request(answers=base, hint_trait="patience", hint_confidence=0.9))
+    assert r.close is True and r.main_traits[0] == "impatience"
+
+
+def test_stage1_works_with_seven_scenarios_per_trait():
+    def seven(trait, v):
+        return [ans(f"{trait[:2]}-G{i}", trait, None, v) for i in range(1, 8)]
+    r = stage1(Stage1Request(answers=seven("anger", 4) + seven("impatience", 1) + seven("stress", 2) + seven("anxiety", 0)))
+    assert r.main_traits == ["anger"] and r.close is False and r.any_flagged is True
+    assert r.scores[0].points == 28 and r.scores[0].items == 7 and r.scores[0].pct == 100.0
+
+
+def test_stage1_not_flagged_when_seven_low_answers():
+    def seven(trait, v):
+        return [ans(f"{trait[:2]}-G{i}", trait, None, v) for i in range(1, 8)]
+    r = stage1(Stage1Request(answers=seven("anger", 1) + seven("impatience", 0) + seven("stress", 1) + seven("anxiety", 0)))
+    assert r.any_flagged is False                         # 7 of 28 = 25%, below 41.7%
+
+
+def test_stage2_and_stage3_accept_patience_too():
+    from app.adaptive.models import Stage2Request
+    r2 = Stage2Request(trait="patience", answered=[ans("a", "patience", "waiting", 2)],
+                       candidates=[cand("b", "patience", "waiting")])
+    assert r2.trait == "impatience" and r2.answered[0].trait == "impatience" and r2.candidates[0].trait == "impatience"
+    r3 = Stage3Request(trait="patience", answers=[ans("a", "impatience", "waiting", 2)])
+    assert r3.trait == "impatience"

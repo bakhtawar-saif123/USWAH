@@ -7,8 +7,10 @@ All values are proposals: the clinician reviews them and the pilot calibrates th
 MAX_RATING = 4                      # every scored scenario is rated 0..4
 TRAIT_ORDER = ("anger", "impatience", "stress", "anxiety")
 
-# Stage 1 (screening, 3 scenarios per trait = 12 points)
-STAGE1_FLAG_RATIO = 5 / 12          # flag a trait at 5 of 12 points
+# Stage 1 (screening: 7 scenarios per trait). Scores are compared as a share of the maximum, so the
+# number of scenarios can change without changing the code.
+# 5/12 was proposed for 3 scenarios; the clinician must confirm it for 7.
+STAGE1_FLAG_RATIO = 5 / 12          # flag a trait at 41.7% of its maximum
 STAGE1_CLOSE_PCT = 10.0             # top two traits within 10 percentage points: continue with both
 
 # Stage 2 / 3 (sub-topics)

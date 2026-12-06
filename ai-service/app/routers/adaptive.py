@@ -14,7 +14,7 @@ router = APIRouter(prefix="/adaptive", tags=["adaptive"])
 
 @router.post("/stage1", response_model=Stage1Result)
 def stage1(req: Stage1Request) -> Stage1Result:
-    """Main trait from the 12 screening scenarios. Rules only, no AI."""
+    """Main trait from the screening scenarios (7 per trait). Rules only, no AI."""
     return scoring.stage1(req)
 
 
