@@ -1,4 +1,3 @@
-
 # Flutter / Dart
 .dart_tool/
 .flutter-plugins
@@ -33,6 +32,9 @@ ios/Pods/
 *.iml
 .vscode/
 
+# Admin panel
+admin-panel/node_modules/
+admin-panel/dist/
 # Generated plugin registrants (Linux, Windows)
 **/flutter/generated_plugin_registrant.*
 **/flutter/generated_plugins.cmake

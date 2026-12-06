@@ -5,8 +5,8 @@ import 'screens/onboarding_01_screen.dart';
 import 'screens/onboarding_02_screen.dart';
 import 'screens/onboarding_03_screen.dart';
 
-import 'screens/sign_up_screen.dart';
-import 'screens/login_screen.dart';
+import 'features/authentication/signup_screen.dart';
+import 'features/authentication/login_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/assessment_intro_screen.dart';
 import 'screens/assessment_screening_screen.dart';
@@ -67,7 +67,7 @@ class UswahApp extends StatelessWidget {
         '/onboarding-01': (_) => const Onboarding01Screen(),
         '/onboarding-02': (_) => const Onboarding02Screen(),
         '/onboarding-03': (_) => const Onboarding03Screen(),
-        '/signup': (_) => const SignUpScreen(),
+        '/signup': (_) => const SignupScreen(),
         '/login': (_) => const LoginScreen(),
         '/forgot-password': (_) => const ForgotPasswordScreen(),
         '/assessment-intro': (_) => const AssessmentIntroScreen(),
