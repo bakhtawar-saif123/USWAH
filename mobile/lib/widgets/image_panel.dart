@@ -16,7 +16,7 @@ class ImagePanel extends StatelessWidget {
       width: double.infinity,
       child: Image.asset(
         assetPath, fit: fit,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           color: UswahColors.paleSage,
           alignment: Alignment.center,
           padding: const EdgeInsets.all(16),

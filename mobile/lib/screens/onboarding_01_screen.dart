@@ -20,7 +20,7 @@ class Onboarding01Screen extends StatelessWidget {
       const _Dots(active: 0),
       Padding(padding: const EdgeInsets.fromLTRB(25, 16, 25, 25),
         child: PrimaryButton(label: 'Next', background: UswahColors.cream, foreground: UswahColors.green,
-          onPressed: null == null ? () => Navigator.pushNamed(context, '/onboarding-02') : () {})),
+          onPressed: () => Navigator.pushNamed(context, '/onboarding-02'))),
     ])),
   );
 }
@@ -30,6 +30,6 @@ class _Dots extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(3, (i) =>
     Container(width: i == active ? 22 : 8, height: 8, margin: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(color: i == active ? UswahColors.gold : UswahColors.sage.withOpacity(.65),
+      decoration: BoxDecoration(color: i == active ? UswahColors.gold : UswahColors.sage.withValues(alpha: .65),
         borderRadius: BorderRadius.circular(8)))));
 }
