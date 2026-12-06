@@ -8,3 +8,9 @@ spring:
     name: uswah-backend
   profiles:
     default: dev              # local runs use application-dev.yml unless told otherwise
+
+app:
+  jwt:
+    access-ttl-minutes: 15    # short-lived access token
+    refresh-ttl-days: 30      # refresh token, stored hashed in refresh_tokens
+    # secret has no default here: outside dev it MUST come from the JWT_SECRET environment variable.

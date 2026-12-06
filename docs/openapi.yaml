@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: USWAH API
-  version: 0.1.0
+  version: 0.2.0
   description: Contract between the Flutter app and the Spring Boot API. Rules are in CONTRIBUTING.md.
 servers:
   - url: http://localhost:8080/api
@@ -18,6 +18,50 @@ components:
       properties:
         code: { type: string }
         message: { type: string }
+    User:
+      type: object
+      required: [id, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string, nullable: true }
+        role: { type: string, enum: [USER, ADMIN, SCHOLAR] }
+    RegisterRequest:
+      type: object
+      required: [email, password, consent]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+        displayName: { type: string, maxLength: 80 }
+        consent:
+          type: boolean
+          description: Must be true. The user accepted the consent text.
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+          description: 'Short-lived JWT. Send it as the header "Authorization: Bearer <token>".'
+        refreshToken:
+          type: string
+          description: Long-lived. Use it once at /auth/refresh to get a new pair.
+        expiresIn:
+          type: integer
+          description: Access token lifetime in seconds.
+          example: 900
+        user: { $ref: "#/components/schemas/User" }
 paths:
   /health:
     get:
@@ -31,3 +75,93 @@ paths:
                 type: object
                 properties:
                   status: { type: string, example: UP }
+  /auth/register:
+    post:
+      summary: Create an account and sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400":
+          description: "Validation error (code: validation_error or consent_required)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: "Email already registered (code: email_taken)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /auth/login:
+    post:
+      summary: Sign in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: "Wrong email or password (code: invalid_credentials)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /auth/refresh:
+    post:
+      summary: Exchange a refresh token for a new access and refresh token
+      description: The old refresh token stops working. Reusing it signs the user out everywhere.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: "Invalid, expired or reused token (code: invalid_refresh_token)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /auth/logout:
+    post:
+      summary: Revoke a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "204":
+          description: Signed out (also returned if the token was unknown)
+  /me:
+    get:
+      summary: The signed-in user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
