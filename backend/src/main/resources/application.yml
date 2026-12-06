@@ -1,0 +1,10 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api        # every endpoint lives under /api, as in docs/openapi.yaml
+
+spring:
+  application:
+    name: uswah-backend
+  profiles:
+    default: dev              # local runs use application-dev.yml unless told otherwise
