@@ -54,23 +54,24 @@ JOIN assessment_options o   ON o.id = r.option_id
 JOIN assessment_nodes n     ON n.id = r.node_id
 WHERE n.code LIKE 'SAF-%';
 
--- 7b. Stage 1 trait score as a share of the 12-point maximum (flag at >= 5 of 12, as proposed).
+-- 7b. Stage 1 trait score as a share of the maximum for the screening items answered (4 points each).
 WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1)
-SELECT o.issue_id, sum(o.weight) AS score, round(sum(o.weight) / 12.0 * 100) AS pct
+SELECT o.issue_id, sum(o.weight) AS points, count(*) AS items,
+       round(sum(o.weight) / (4.0 * count(*)) * 100, 1) AS pct
 FROM a
 JOIN assessment_responses r ON r.assessment_id = a.id
 JOIN assessment_options o   ON o.id = r.option_id
 JOIN assessment_nodes n     ON n.id = r.node_id
-WHERE n.code ~ '^(AN|IM|ST|AX)-G[0-9]$'
+WHERE n.code ~ '^(AN|IM|ST|AX)-G[0-9]+$'
 GROUP BY o.issue_id
-ORDER BY score DESC, o.issue_id;
+ORDER BY pct DESC, o.issue_id;
 
 -- 7c. Stage 2 sub-topic score as a percentage of the maximum (decision D21).
---     pct = points / (4 x core items answered) x 100, so anger (6 items, max 24) and the other traits
---     (4 items, max 16) use the same rules. Core items only; tie-break nodes and reserve items are excluded.
+--     pct = points / (4 x core items answered) x 100, so anger and the other traits
+--     use the same rules. Core items only; tie-break nodes and reserve items are excluded.
 --     A sub-topic is ranked only after at least 3 of its items are answered (HAVING below).
---     no_clear_root_cause: best sub-topic is below 37.5% (6 of 16, as in the questionnaire).
---     needs_tie_break: the top two are within 12.5 percentage points (2 of 16, 3 of 24).
+--     no_clear_root_cause: best sub-topic is below 37.5%.
+--     needs_tie_break: the top two are within 12.5 percentage points.
 WITH a AS (SELECT id FROM assessments ORDER BY started_at DESC LIMIT 1),
 sub AS (
     SELECT sp.issue_id, sp.label,
