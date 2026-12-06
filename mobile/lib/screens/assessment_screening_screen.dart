@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../widgets/feature_page.dart';
 
-class AssessmentingScreen extends StatelessWidget {
-  const AssessmentingScreen({super.key});
+class AssessmentScreeningScreen extends StatelessWidget {
+  const AssessmentScreeningScreen({super.key});
   @override
   Widget build(BuildContext context) => FeaturePage(
     title: "Everyday Situations",
