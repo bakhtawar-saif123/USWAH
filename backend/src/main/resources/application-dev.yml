@@ -1,0 +1,22 @@
+# Local development settings (from docs/snippets/application-dev.yml).
+# Flyway is the ONLY thing that changes the schema. Hibernate just checks that entities match it.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:uswah}
+    username: ${POSTGRES_USER:uswah}
+    password: ${POSTGRES_PASSWORD:uswah_dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate          # never "update" or "create": it would fight Flyway
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: filesystem:../db/migrations     # same folder the Docker flyway service uses
+    out-of-order: true                         # dev only; set to false for production
+    baseline-on-migrate: false
+
+# JPA tip: do NOT map content_items.embedding in a Spring entity. Only the AI service reads
+# and writes vectors; leaving the column unmapped avoids Hibernate type problems.
