@@ -14,7 +14,7 @@ class UswahLogo extends StatelessWidget {
       width: width,
       height: height,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Column(
+      errorBuilder: (_, _, _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.spa_rounded, size: width * .68, color: UswahColors.green),
