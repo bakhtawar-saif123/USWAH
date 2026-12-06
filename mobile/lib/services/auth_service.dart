@@ -3,11 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-// Emulator default. For a phone, pass --dart-define=API_BASE=http://YOUR_PC_IP:8080/api
-const apiBase = String.fromEnvironment(
-  'API_BASE',
-  defaultValue: 'http://10.0.2.2:8080/api',
-);
+import '../config.dart';
 
 class AuthException implements Exception {
   final String message;
@@ -19,6 +15,7 @@ class AuthException implements Exception {
 
 class AuthService {
   static const _storage = FlutterSecureStorage();
+  static Future<bool>? _refreshing;
 
   static Future<void> register({
     required String email,
@@ -52,6 +49,29 @@ class AuthService {
   static Future<void> logout() async {
     await _storage.delete(key: 'accessToken');
     await _storage.delete(key: 'refreshToken');
+  }
+
+  static Future<String?> accessToken() => _storage.read(key: 'accessToken');
+
+  /// Refresh tokens rotate, so only one refresh may run at a time.
+  static Future<bool> refresh() {
+    return _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  }
+
+  static Future<bool> _doRefresh() async {
+    final token = await _storage.read(key: 'refreshToken');
+    if (token == null) return false;
+    final res = await http.post(
+      Uri.parse('$apiBase/auth/refresh'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'refreshToken': token}),
+    );
+    if (res.statusCode != 200) {
+      await logout();
+      return false;
+    }
+    await _saveTokens(res.body);
+    return true;
   }
 
   static Future<void> _saveTokens(String body) async {
