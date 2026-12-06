@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../onboarding/journey_intro_screen.dart';
+import '../../services/auth_service.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -16,8 +16,9 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirmPasswordController = TextEditingController();
 
   bool _hidePassword = true;
-  bool _hideConfirmPassword = true;
-
+  bool _hideConfirmPassword = true; 
+  bool _consent = false;
+  bool _loading = false;
   static const Color emerald = Color(0xFF174F46);
   static const Color ivory = Color(0xFFF8F6EF);
   static const Color sage = Color(0xFFE8EFE7);
@@ -79,7 +80,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  void showMessage(String message) {
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -88,37 +89,46 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  void createAccount() {
+  Future<void> createAccount() async {
     if (_nameController.text.trim().isEmpty ||
         _emailController.text.trim().isEmpty ||
         _passwordController.text.isEmpty ||
         _confirmPasswordController.text.isEmpty) {
-      showMessage('Please complete all fields.');
+      _showMessage('Please fill in all fields.');
       return;
     }
-
     if (!_emailController.text.trim().contains('@')) {
-      showMessage('Please enter a valid email address.');
+      _showMessage('Enter a valid email address.');
       return;
     }
-
     if (_passwordController.text.length < 8) {
-      showMessage('Password must be at least 8 characters.');
+      _showMessage('Password must be at least 8 characters.');
+      return;
+    }
+    if (_passwordController.text != _confirmPasswordController.text) {
+      _showMessage('Passwords do not match.');
+      return;
+    }
+    if (!_consent) {
+      _showMessage('Please accept the terms to continue.');
       return;
     }
 
-    if (_passwordController.text !=
-        _confirmPasswordController.text) {
-      showMessage('Passwords do not match.');
-      return;
+    setState(() => _loading = true);
+    try {
+      await AuthService.register(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        consent: true,
+        displayName: _nameController.text.trim(),
+      );
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/assessment-intro');
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
-
-     Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => const JourneyIntroScreen(),
-        ),
-    );
   }
 
   @override
@@ -283,13 +293,22 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
 
               const SizedBox(height: 29),
-
+              
+              CheckboxListTile(
+                value: _consent,
+                onChanged: (v) => setState(() => _consent = v ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'I agree to the terms and to how my data is used.',
+                ),
+              ),
               // Create account button
               SizedBox(
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: createAccount,
+                  onPressed: _loading ? null : createAccount,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: emerald,
                     foregroundColor: Colors.white,
