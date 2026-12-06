@@ -71,7 +71,7 @@ class UswahApp extends StatelessWidget {
         '/login': (_) => const LoginScreen(),
         '/forgot-password': (_) => const ForgotPasswordScreen(),
         '/assessment-intro': (_) => const AssessmentIntroScreen(),
-        '/assessment-screening': (_) => const AssessmentingScreen(),
+        '/assessment-screening': (_) => const AssessmentScreeningScreen(),
         '/assessment-deepening': (_) => const AssessmentDeepeningScreen(),
         '/assessment-root-cause': (_) => const AssessmentRootCauseScreen(),
         '/assessment-results': (_) => const AssessmentResultsScreen(),
