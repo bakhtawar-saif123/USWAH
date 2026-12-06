@@ -48,3 +48,11 @@ def test_classify_endpoint_stops_on_safety():
     r = client.post("/adaptive/classify-text", json={"text": "I want to kill myself", "allowed_labels": ["a", "b"]})
     app.dependency_overrides.clear()
     assert r.json()["safety_flag"] is True and r.json()["label"] is None
+
+
+def test_stage1_accepts_the_database_trait_name_and_returns_impatience():
+    for name in ("impatience", "patience"):
+        answers = [_a(f"IM-G{i}", name, None, 4) for i in range(1, 8)] + \
+                  [_a(f"ST-G{i}", "stress", None, 0) for i in range(1, 8)]
+        r = client.post("/adaptive/stage1", json={"answers": answers})
+        assert r.status_code == 200 and r.json()["main_traits"] == ["impatience"]

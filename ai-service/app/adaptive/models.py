@@ -1,10 +1,16 @@
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.adaptive.rules import MAX_RATING
 
+# The trait is called Impatience. The database stores its code as 'patience' (issues.code), so 'patience'
+# is also accepted on input and converted. This service always returns 'impatience'.
 Trait = Literal["anger", "impatience", "stress", "anxiety"]
+
+
+def normalize_trait(value):
+    return "impatience" if value == "patience" else value
 
 
 class Answer(BaseModel):
@@ -14,6 +20,11 @@ class Answer(BaseModel):
     sub_topic: Optional[str] = None
     rating: int = Field(ge=0, le=MAX_RATING)
 
+    @field_validator("trait", mode="before")
+    @classmethod
+    def _trait(cls, v):
+        return normalize_trait(v)
+
 
 class Candidate(BaseModel):
     """An approved, scored, not-yet-asked question. The backend builds this list from the database."""
@@ -21,12 +32,22 @@ class Candidate(BaseModel):
     trait: Trait
     sub_topic: str
 
+    @field_validator("trait", mode="before")
+    @classmethod
+    def _trait(cls, v):
+        return normalize_trait(v)
+
 
 # ---------------- Stage 1 ----------------
 class Stage1Request(BaseModel):
-    answers: list[Answer] = Field(min_length=1)          # the screening answers (3 per trait)
+    answers: list[Answer] = Field(min_length=1)          # the screening answers (7 per trait)
     hint_trait: Optional[Trait] = None                   # optional open-question hint, used only to order a close pair
     hint_confidence: float = Field(default=0.0, ge=0, le=1)
+
+    @field_validator("hint_trait", mode="before")
+    @classmethod
+    def _hint(cls, v):
+        return normalize_trait(v)
 
 
 class TraitScore(BaseModel):
@@ -46,6 +67,12 @@ class Stage1Result(BaseModel):
 # ---------------- Stage 2 ----------------
 class Stage2Request(BaseModel):
     trait: Trait
+
+    @field_validator("trait", mode="before")
+    @classmethod
+    def _trait(cls, v):
+        return normalize_trait(v)
+
     answered: list[Answer] = []
     candidates: list[Candidate] = []
     allow_early_stop: bool = False
@@ -85,6 +112,12 @@ class FreeTextOutcome(BaseModel):
 
 class Stage3Request(BaseModel):
     trait: Trait
+
+    @field_validator("trait", mode="before")
+    @classmethod
+    def _trait(cls, v):
+        return normalize_trait(v)
+
     answers: list[Answer]                                 # the trait's scored answers, each with a sub_topic
     tie_breaks: list[TieBreakAnswer] = []
     free_text: Optional[FreeTextOutcome] = None
