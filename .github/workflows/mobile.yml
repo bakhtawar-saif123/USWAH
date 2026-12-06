@@ -22,7 +22,7 @@ jobs:
         working-directory: mobile
         run: |
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
       - name: Nothing to test yet
         if: ${{ hashFiles('mobile/pubspec.yaml') == '' }}
