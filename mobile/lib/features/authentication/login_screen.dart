@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
+import '../../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,7 +15,23 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
+  bool _loading = false;
 
+  Future<void> _login() async {
+    setState(() => _loading = true);
+    try {
+      await AuthService.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/dashboard');
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
   // Uswah colour palette
   static const Color emerald = Color(0xFF174F46);
   static const Color ivory = Color(0xFFF8F6EF);
@@ -289,11 +306,7 @@ const SizedBox(height: 15),
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () {
-                    _showMessage(
-                      'Login functionality will be connected soon.',
-                    );
-                  },
+                  onPressed: _loading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: emerald,
                     foregroundColor: Colors.white,
