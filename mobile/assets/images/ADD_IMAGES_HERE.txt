@@ -1,0 +1,1 @@
+Copy your approved images into this folder. See IMAGE_ASSET_GUIDE.txt for exact names and guidance.
