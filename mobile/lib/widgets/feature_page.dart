@@ -16,6 +16,7 @@ class FeaturePage extends StatelessWidget {
     this.activeTab,
     this.showBack = true,
     this.note,
+    this.footer,
   });
 
   final String title;
@@ -27,6 +28,7 @@ class FeaturePage extends StatelessWidget {
   final String? activeTab;
   final bool showBack;
   final String? note;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -97,6 +99,12 @@ class FeaturePage extends StatelessWidget {
                 label: buttonLabel,
                 onPressed: () => Navigator.pushNamed(context, nextRoute),
               ),
+
+              if (footer != null) ...[
+                const SizedBox(height: 12),
+                footer!,
+              ],
+
               const SizedBox(height: 14),
             ]),
           ),
