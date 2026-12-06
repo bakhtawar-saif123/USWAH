@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../widgets/feature_page.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -13,5 +14,13 @@ class SettingsScreen extends StatelessWidget {
     image: null,
     activeTab: null,
     note: "Settings contains account details and the user's priority list.",
+    footer: OutlinedButton(
+      onPressed: () async {
+        await AuthService.logout();
+        if (!context.mounted) return;
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (_) => false);
+      },
+      child: const Text('Log out'),
+    ),
   );
 }
