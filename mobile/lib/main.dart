@@ -9,7 +9,8 @@ import 'features/authentication/signup_screen.dart';
 import 'features/authentication/login_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/assessment_intro_screen.dart';
-import 'screens/assessment_screening_screen.dart';
+import 'screens/assessment_question_screen.dart';
+import 'screens/assessment_support_screen.dart';
 import 'screens/assessment_deepening_screen.dart';
 import 'screens/assessment_root_cause_screen.dart';
 import 'screens/assessment_results_screen.dart';
@@ -71,7 +72,8 @@ class UswahApp extends StatelessWidget {
         '/login': (_) => const LoginScreen(),
         '/forgot-password': (_) => const ForgotPasswordScreen(),
         '/assessment-intro': (_) => const AssessmentIntroScreen(),
-        '/assessment-screening': (_) => const AssessmentScreeningScreen(),
+        '/assessment-screening': (_) => const AssessmentQuestionScreen(),
+        '/assessment-support': (_) => const AssessmentSupportScreen(),
         '/assessment-deepening': (_) => const AssessmentDeepeningScreen(),
         '/assessment-root-cause': (_) => const AssessmentRootCauseScreen(),
         '/assessment-results': (_) => const AssessmentResultsScreen(),

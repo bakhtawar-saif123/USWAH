@@ -17,6 +17,7 @@ class FeaturePage extends StatelessWidget {
     this.showBack = true,
     this.note,
     this.footer,
+    this.onNext,
   });
 
   final String title;
@@ -29,6 +30,7 @@ class FeaturePage extends StatelessWidget {
   final bool showBack;
   final String? note;
   final Widget? footer;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -97,7 +99,7 @@ class FeaturePage extends StatelessWidget {
               const SizedBox(height: 20),
               PrimaryButton(
                 label: buttonLabel,
-                onPressed: () => Navigator.pushNamed(context, nextRoute),
+                onPressed: onNext ?? () => Navigator.pushNamed(context, nextRoute),
               ),
 
               if (footer != null) ...[
